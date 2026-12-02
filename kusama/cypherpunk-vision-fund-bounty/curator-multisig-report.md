@@ -18,7 +18,7 @@ As of Kusama Asset Hub block 24,546,300 (2026-12-02 14:46 UTC):
 | D4. Add the multisig as Governance | Dhiraj | Done, [block 24,338,047, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24338047-2), 2026-11-27 12:36 UTC. `ProxyAdded` Governance and `ProxyExecuted { result: Ok }` | [status after D4](evidence/status-2026-11-27-after-d4.log) |
 | T1. Rehearse with the real addresses | Dhiraj | Done on a fork. The signatory set is not covered, see [what the test does not cover](#what-the-test-does-not-cover) | [`evidence/fork-t1-real-multisig.log`](evidence/fork-t1-real-multisig.log) |
 | D5. The spawner removes itself | Dhiraj | Done, [block 24,546,283, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24546283-2), 2026-12-02 14:46 UTC. `ProxyRemoved` Any and `ProxyExecuted { result: Ok }` | [status after D5](evidence/status-2026-12-02-after-d5.log) |
-| A1, A2. `check_status`, then `accept_curator` | Anyone, then the curators | After enactment, no earlier than 2026-12-10 01:04 UTC | [Timeline](#referendum-680-timeline) |
+| A1, A2. `check_status`, then `accept_curator` | Anyone, then the curators | After enactment, no earlier than 2026-12-10 05:53 UTC | [Timeline](#referendum-680-timeline) |
 
 The live referendum differs from the README's suggestions in two places, and both are fine. The metadata text is `Cypherpunk Vision Fund` (hash `0x3b95…7961`), not `CYPHERPUNK VISION FUND`. The proposal is noted as a preimage, hash `0x42b2472aebdbad9e1252b0e0f5ee90c7ac70bdb82b792c57a49923ebad20c8cf`, 82 bytes, with enactment `After(100)`. The track's minimum enactment period of 14,400 blocks (one day) overrides the 100.
 
@@ -130,28 +130,28 @@ Full output: [`evidence/fork-t1-real-multisig.log`](evidence/fork-t1-real-multis
 
 ## Referendum 680 timeline
 
-The Treasurer track (11) needs two things at once. Approval is the share of aye votes, and it must be above a curve that falls from 100% to 50% over the 14-day decision period. Support is the aye capital as a share of active issuance, and it must be above a line that falls from 50% to 0%. On Nov 27:
+The Treasurer track (11) needs two things at once. Approval is the share of aye votes, and it must be above a curve that falls from 100% to 50% over the 14-day decision period. Support is the aye capital as a share of active issuance, and it must be above a line that falls from 50% to 0%. On Dec 2, at Kusama Asset Hub block 24,546,300 ([status log](evidence/status-2026-12-02-after-d5.log)):
 
-| | Now (32% of the decision period) | Needed now | Needed at the end |
+| | Now (67% of the decision period) | Needed now | Needed at the end |
 | --- | --- | --- | --- |
-| Approval | 90.91% | 67.43% | 50% |
-| Support | 0.0000021% of 18,207,773 KSM | 34.08% | 0% |
+| Approval | 51.64% (13,800 KSM aye, 12,921 KSM nay, with conviction) | 55.50% | 50% |
+| Support | 0.0194801% of 18,226,233 KSM | 16.53% | 0% |
 
-Support is far too low for the referendum to confirm early. At the end of the decision period, `is_passing` caps the elapsed time at the period ([`referenda/src/lib.rs:1347-1358`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L1347-L1358)), so the support needed becomes 0% and the approval needed becomes 50%. `is_passing` is evaluated before the timeout check at [`lib.rs:1253`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L1253). As long as approval is 50% or more at that block, the referendum starts confirming instead of being rejected.
+Support is far too low for the referendum to confirm early. Approval is below the curve now and only 1.64 points above the 50% it needs at the end, so about 880 KSM more nay, with conviction, would take it below 50%. At the end of the decision period, `is_passing` caps the elapsed time at the period ([`referenda/src/lib.rs:1347-1358`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L1347-L1358)), so the support needed becomes 0% and the approval needed becomes 50%. `is_passing` is evaluated before the timeout check at [`lib.rs:1253`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L1253). As long as approval is 50% or more at that block, the referendum starts confirming instead of being rejected.
 
 | Event | Relay block | Approximate time (6 s blocks) |
 | --- | --- | --- |
-| Decision period ends, confirmation starts if approval ≥ 50% | 36,411,721 | 2026-12-07 01:04 UTC |
-| Confirmation ends (28,800 blocks), referendum approved | 36,440,521 | 2026-12-09 01:04 UTC |
-| Earliest enactment (`max(After(100), 14,400)`, [`lib.rs:944`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L944)) | 36,454,921 | 2026-12-10 01:04 UTC |
+| Decision period ends, confirmation starts if approval ≥ 50% | 36,411,721 | 2026-12-07 05:53 UTC |
+| Confirmation ends (28,800 blocks), referendum approved | 36,440,521 | 2026-12-09 05:53 UTC |
+| Earliest enactment (`max(After(100), 14,400)`, [`lib.rs:944`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L944)) | 36,454,921 | 2026-12-10 05:53 UTC |
 
-If approval drops below 50% during the confirmation, confirmation stops, and because the decision period is over, the referendum is rejected. The times are estimates. Relay blocks that run slower than 6 s push them later.
+If approval drops below 50% during the confirmation, confirmation stops, and because the decision period is over, the referendum is rejected. The times are estimates projected on Dec 2. The Nov 27 projection was about 5 hours earlier because relay blocks ran slower than 6 s, and further slow blocks push them later.
 
 **Treasury DOT.** The treasury holds 159,923.7289650026 DOT, so 3.7289650026 DOT is spare after funding. The only other DOT spend on record, treasury spend 4 (1 DOT), was already attempted and expired at relay block 29,868,455, so it cannot pay out again. No other ongoing referendum touches the treasury or bounties (checked on 2026-11-27).
 
 ## Enactment invariants
 
-The README's [enactment checks](README.md#what-must-hold-at-enactment), as of Nov 27:
+The README's [enactment checks](README.md#what-must-hold-at-enactment), as of Dec 2:
 
 | # | Must hold | Now |
 | --- | --- | --- |
