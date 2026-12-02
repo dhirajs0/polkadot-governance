@@ -2,13 +2,13 @@
 
 Nov 27, 2026 · @Dhiraj
 
-**TL;DR.** Pala Labs and the curators created a 3-of-5 multisig, `Hc2YA7NqbYDxbuHy5iEwtR6LuehN9TYoNyRzqD3Dc5w3Jbm`. Step D4 adds it to the curator pure `Cet4JMngBdyWr7Ug6bwp6PG4xZG4EMjSXXnjZC8jJjd8oJr` as a Governance proxy. A rehearsal ran on a fork of Kusama Asset Hub as of Nov 27 (spec 2005003). It used the real pure, the real multisig and the exact proposal of [referendum 680](https://kusama.subsquare.io/referenda/680), and all 10 checks passed. D4 and D5 apply. The referendum's proposal creates bounty 3 for 159,920 DOT. The multisig accepts the curator role through its proxy. The Governance proxy cannot move KSM or change proxies. The spawner signed D4 on Nov 27 in Kusama Asset Hub [block 24,338,047, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24338047-2), and the multisig is now a Governance proxy of the pure. In D5 the spawner removes itself, and it must happen before 2026-12-07 01:04 UTC. That is when referendum 680 is expected to start confirming. If approval stays at 50% or more, the bounty is created no earlier than 2026-12-10.
+**TL;DR.** Pala Labs and the curators created a 3-of-5 multisig, `Hc2YA7NqbYDxbuHy5iEwtR6LuehN9TYoNyRzqD3Dc5w3Jbm`. Step D4 adds it to the curator pure `Cet4JMngBdyWr7Ug6bwp6PG4xZG4EMjSXXnjZC8jJjd8oJr` as a Governance proxy. A rehearsal ran on a fork of Kusama Asset Hub as of Nov 27 (spec 2005003). It used the real pure, the real multisig and the exact proposal of [referendum 680](https://kusama.subsquare.io/referenda/680), and all 10 checks passed. D4 and D5 apply. The referendum's proposal creates bounty 3 for 159,920 DOT. The multisig accepts the curator role through its proxy. The Governance proxy cannot move KSM or change proxies. The spawner signed D4 on Nov 27 in Kusama Asset Hub [block 24,338,047, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24338047-2), and the multisig is now a Governance proxy of the pure. The spawner removed itself (D5) on Dec 2 in [block 24,546,283, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24546283-2), after the same rehearsal passed again on spec 2006000. The pure now has only W3F Any and the multisig Governance. If approval stays at 50% or more, the bounty is created no earlier than 2026-12-10.
 
 How the pure was created, and why the Treasurer track is needed, is in [README.md](README.md). This report covers what happened after the referendum went live.
 
 ## Status
 
-As of Kusama Asset Hub block 24,337,081 (2026-11-27 12:02 UTC):
+As of Kusama Asset Hub block 24,546,300 (2026-12-02 14:46 UTC):
 
 | Step | Who | Status | Evidence |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ As of Kusama Asset Hub block 24,337,081 (2026-11-27 12:02 UTC):
 | L3. Create the curator multisig | Pala Labs and curators | Done: `Hc2YA7…Jbm`, 3-of-5, holds 0.8 KSM | [status log](evidence/status-2026-11-27.log) |
 | D4. Add the multisig as Governance | Dhiraj | Done, [block 24,338,047, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24338047-2), 2026-11-27 12:36 UTC. `ProxyAdded` Governance and `ProxyExecuted { result: Ok }` | [status after D4](evidence/status-2026-11-27-after-d4.log) |
 | T1. Rehearse with the real addresses | Dhiraj | Done on a fork. The signatory set is not covered, see [what the test does not cover](#what-the-test-does-not-cover) | [`evidence/fork-t1-real-multisig.log`](evidence/fork-t1-real-multisig.log) |
-| D5. The spawner removes itself | Dhiraj | Pending. After the curators confirm the address, and before 2026-12-07 01:04 UTC | [D5](#d5-the-call) |
+| D5. The spawner removes itself | Dhiraj | Done, [block 24,546,283, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24546283-2), 2026-12-02 14:46 UTC. `ProxyRemoved` Any and `ProxyExecuted { result: Ok }` | [status after D5](evidence/status-2026-12-02-after-d5.log) |
 | A1, A2. `check_status`, then `accept_curator` | Anyone, then the curators | After enactment, no earlier than 2026-12-10 01:04 UTC | [Timeline](#referendum-680-timeline) |
 
 The live referendum differs from the README's suggestions in two places, and both are fine. The metadata text is `Cypherpunk Vision Fund` (hash `0x3b95…7961`), not `CYPHERPUNK VISION FUND`. The proposal is noted as a preimage, hash `0x42b2472aebdbad9e1252b0e0f5ee90c7ac70bdb82b792c57a49923ebad20c8cf`, 82 bytes, with enactment `After(100)`. The track's minimum enactment period of 14,400 blocks (one day) overrides the 100.
@@ -78,6 +78,8 @@ proxy.proxy(real: Cet4JMngBdyWr7Ug6bwp6PG4xZG4EMjSXXnjZC8jJjd8oJr, forceProxyTyp
 ```
 
 It has worked if the block has `proxy.ProxyRemoved { delegatee: JKss…H8bQ, proxyType: Any }` and `ProxyExecuted { result: Ok }`. After that, the spawner's own proxy calls on the pure fail with `proxy.NotProxy`. The spawner's 0.0067 KSM creation deposit stays reserved until the pure is killed, which is how `pallet-proxy` handles pure deposits.
+
+**Live result.** Before signing, the T1 rehearsal ran again on a fork at spec 2006000, the runtime after the Nov 27 rehearsal, and every check passed ([`evidence/fork-t1-spec2006000.log`](evidence/fork-t1-spec2006000.log)). The spawner then submitted these exact bytes in [block 24,546,283, extrinsic 2](https://assethub-kusama.subscan.io/extrinsic/24546283-2). The block has `proxy.ProxyRemoved { delegatee: JKss…H8bQ, proxyType: Any }`, `proxy.ProxyExecuted { result: Ok }` and `balances.Unreserved` of 10,999,989 planck from the pure, and `proxy.proxies(Cet4J…oJr)` now lists only W3F Any and the multisig Governance ([`evidence/status-2026-12-02-after-d5.log`](evidence/status-2026-12-02-after-d5.log)).
 
 ## The fork rehearsal (T1)
 
@@ -153,7 +155,7 @@ The README's [enactment checks](README.md#what-must-hold-at-enactment), as of No
 
 | # | Must hold | Now |
 | --- | --- | --- |
-| I1 | The pure's proxies are exactly W3F Any and the multisig Governance | D4 done, waiting for D5 |
+| I1 | The pure's proxies are exactly W3F Any and the multisig Governance | Holds since D5 on Dec 2 |
 | I2 | value = 1,599,200,000,000,000 | Holds, decoded from the referendum's own preimage |
 | I3 | Treasury DOT ≥ value | Holds, 3.73 DOT spare |
 | I4 | The metadata preimage is noted | Holds, for `0x3b95…7961` (not the `0x9296…84bc` in the README) |
@@ -216,6 +218,8 @@ The [README glossary](README.md#glossary) covers pure proxy, spawner, planck, pr
 - [`evidence/fork-t1-real-multisig.log`](evidence/fork-t1-real-multisig.log): the T1 rehearsal, 10 of 10 checks passed, fork at block 24,337,154.
 - [`evidence/status-2026-11-27.log`](evidence/status-2026-11-27.log): live invariants and the referendum's tally at block 24,337,081.
 - [`evidence/status-2026-11-27-after-d4.log`](evidence/status-2026-11-27-after-d4.log): the same check at block 24,338,066, after D4.
+- [`evidence/fork-t1-spec2006000.log`](evidence/fork-t1-spec2006000.log): the T1 rehearsal again on Dec 2, fork at spec 2006000 before D5, all checks passed.
+- [`evidence/status-2026-12-02-after-d5.log`](evidence/status-2026-12-02-after-d5.log): the live check at block 24,546,300, after D5.
 - [`referenda/src/lib.rs:1347-1358`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L1347-L1358): `is_passing` caps the elapsed time at the decision period.
 - [`referenda/src/lib.rs:1253`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L1253): a referendum that is not passing is rejected once the decision period is over.
 - [`referenda/src/lib.rs:944`](https://github.com/paritytech/polkadot-sdk/blob/f91ecc274e751e727256ebca4e4a09802bf4880e/substrate/frame/referenda/src/lib.rs#L944): enactment is no earlier than the track's minimum enactment period.
